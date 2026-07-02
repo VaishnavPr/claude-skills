@@ -1,0 +1,62 @@
+# OpenSearch Cluster Configuration Template
+#
+# Copy this file to:
+#   ~/.config/opencode/skills/eaa-opensearch-debug/my-clusters.yaml
+#
+# Then fill in your cluster details.
+#
+# This file is gitignored — NEVER commit it. It contains credentials.
+# The template (this file) is committed. Your local copy is not.
+#
+# Usage after setup:
+#   "register opensearch cluster alpha"   — guided setup via the skill
+#   "debug alpha on dpop-logs"            — query access-logs-* on alpha
+#   "search mpop on alpha for errors"     — query mpop-lke-logs-* on alpha
+#   "list opensearch clusters"            — show registered cluster names
+
+clusters:
+  # Basic auth cluster (username + password)
+  alpha:
+    url: https://YOUR-OPENSEARCH-HOST
+    username: YOUR_USERNAME
+    password: YOUR_PASSWORD
+    description: "Stage alpha cluster"
+
+  # mTLS + SAML session cookie (portal pattern)
+  # Requires: personal client cert in ~/.certs/ AND active Chrome session
+  # portal = SQA shared environment
+  portal:
+    url: https://kibana.sqa-shared.akamaiportal.cloud
+    auth_type: cert_cookie
+    cert: ~/.certs/<your-username>.crt
+    key: ~/.certs/<your-username>.key
+    cookie_db: ~/Library/Application Support/Google/Chrome/Default/Cookies
+    cookie_keychain_service: "Chrome Safe Storage"
+    cookie_keychain_account: "Chrome"
+    description: "Portal SQA shared OpenSearch Dashboards (mTLS + SAML session cookie)"
+
+  # portal-sqa2 = SQA2 environment (same cert, different URL and Chrome session)
+  # Apps: crux, leo, zt (filter by pulsar_app field)
+  portal-sqa2:
+    url: https://kibana.sqa2.akamaiportal.cloud
+    auth_type: cert_cookie
+    cert: ~/.certs/<your-username>.crt
+    key: ~/.certs/<your-username>.key
+    cookie_db: ~/Library/Application Support/Google/Chrome/Default/Cookies
+    cookie_keychain_service: "Chrome Safe Storage"
+    cookie_keychain_account: "Chrome"
+    description: "Portal SQA2 OpenSearch Dashboards (mTLS + SAML session cookie)"
+
+  # BubbleIdP SSO cookie-only (production cluster pattern)
+  # No client cert needed in curl — cert auth happens inside Chrome during the SSO flow.
+  # Login: open https://logs.go.akamai-access.com in Chrome, complete SSO,
+  #   then open DevTools → Application → Cookies to flush session to SQLite.
+  # Cookies used: BubbleAppCookie + security_authentication (both v10 Chrome-encrypted)
+  prod:
+    url: https://logs.go.akamai-access.com
+    auth_type: cookie_only
+    cookie_db: ~/Library/Application Support/Google/Chrome/Default/Cookies
+    cookie_keychain_service: "Chrome Safe Storage"
+    cookie_keychain_account: "Chrome"
+    cookie_host_pattern: "%logs.go.akamai-access%"
+    description: "Production OpenSearch Dashboards (BubbleIdP SSO — no cert in curl)"

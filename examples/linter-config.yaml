@@ -1,0 +1,19 @@
+version: "1.0"
+linters:
+  - name: "naming-conventions"
+    rules:
+      - pattern: "^[a-z][a-zA-Z0-9]*$"
+        target: "variables"
+      - pattern: "^[A-Z][a-zA-Z0-9]*$"
+        target: "types"
+      - pattern: "^(Get|Set|Is|Has|Can)[A-Z]"
+        target: "methods"
+  
+  - name: "complexity"
+    max_cyclomatic: 10
+    max_parameters: 5
+    max_nesting: 3
+  
+  - name: "documentation"
+    require_comments: true
+    min_coverage: 80

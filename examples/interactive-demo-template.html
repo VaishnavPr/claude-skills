@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Name - Interactive Demo</title>
+  <style>
+    /* ═══════════════════════════════════════════════════════════════
+       CONFIGURATION - Edit these CSS variables to customize colors
+       ═══════════════════════════════════════════════════════════════ */
+    :root {
+      --primary-color: #009cde;
+      --primary-dark: #1a1a2e;
+      --success-color: #10b981;
+      --danger-color: #dc2626;
+      --warning-color: #f59e0b;
+      --text-color: #333;
+      --text-muted: #64748b;
+      --bg-color: #f5f7fa;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       BASE STYLES - Generally don't need to edit
+       ═══════════════════════════════════════════════════════════════ */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-color); color: var(--text-color); }
+
+    /* Header */
+    .header { background: var(--primary-dark); color: white; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+    .header h1 { font-size: 1.25rem; font-weight: 600; }
+    .header .badge { background: var(--primary-color); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+
+    /* Navigation */
+    .nav { background: var(--card-bg); border-bottom: 1px solid var(--border-color); padding: 0 24px; display: flex; gap: 8px; }
+    .nav-btn { padding: 12px 16px; border: none; background: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; transition: all 0.2s; }
+    .nav-btn:hover { color: var(--primary-dark); }
+    .nav-btn.active { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+
+    /* Main */
+    .main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .demo-page { display: none; }
+    .demo-page.active { display: block; }
+
+    /* Cards */
+    .card { background: var(--card-bg); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 24px; }
+
+    /* Hero */
+    .hero { color: white; padding: 16px 20px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .hero-1 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+    .hero-2 { background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%); }
+    .hero-3 { background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%); }
+    .hero h2 { margin: 0 0 4px 0; font-size: 1.25rem; }
+    .hero-features { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8125rem; opacity: 0.85; }
+
+    /* Buttons */
+    .btn { padding: 10px 20px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; font-size: 0.875rem; transition: all 0.2s; }
+    .btn-primary { background: var(--success-color); color: white; }
+    .btn-primary:hover { filter: brightness(0.9); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-secondary { background: var(--border-color); color: #475569; }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    /* Grid */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    @media (max-width: 768px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+    /* Progress Bar */
+    .progress-container { margin-bottom: 20px; }
+    .progress-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.875rem; }
+    .progress-bar { height: 8px; background: var(--border-color); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary-color); transition: width 0.3s ease; }
+    .progress-fill.complete { background: var(--success-color); }
+
+    /* Events */
+    .events-container { min-height: 200px; max-height: 400px; overflow-y: auto; }
+    .events-empty { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+    .event-card { padding: 12px 16px; border-radius: 8px; margin-bottom: 8px; }
+    .event-card.success { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .event-card.error { background: #fef2f2; border: 1px solid #fecaca; }
+    .event-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .event-badge { padding: 2px 8px; border-radius: 4px; color: white; font-size: 0.75rem; font-weight: 600; }
+    .event-badge.success { background: var(--success-color); }
+    .event-badge.error { background: var(--danger-color); }
+
+    /* Item List */
+    .item-list { display: flex; flex-direction: column; gap: 8px; }
+    .item-row { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 6px; transition: background 0.2s; }
+    .item-row.testing { background: #eff6ff; }
+    .item-icon { width: 20px; font-weight: 600; text-align: center; }
+    .item-icon.pending { color: var(--text-muted); }
+    .item-icon.testing { color: var(--primary-color); animation: pulse 1s infinite; }
+    .item-icon.success { color: var(--success-color); }
+    .item-icon.error { color: var(--danger-color); }
+    .item-name { flex: 1; font-family: monospace; font-size: 0.875rem; }
+    .item-tag { font-size: 0.75rem; color: var(--text-muted); padding: 2px 8px; background: #f1f5f9; border-radius: 4px; }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    /* Feature Cards */
+    .feature-card { padding: 16px; background: #f8fafc; border-radius: 8px; border: 1px solid var(--border-color); }
+    .feature-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .feature-icon { font-size: 1.25rem; }
+    .feature-name { font-weight: 600; font-size: 0.875rem; }
+    .feature-desc { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; }
+    .feature-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.6875rem; font-weight: 600; background: #dcfce7; color: #166534; }
+
+    /* Toggle */
+    .toggle { width: 48px; height: 24px; background: var(--border-color); border-radius: 12px; position: relative; cursor: pointer; transition: background 0.2s; }
+    .toggle.active { background: var(--success-color); }
+    .toggle::after { content: ''; position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .toggle.active::after { transform: translateX(24px); }
+
+    /* Table */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { padding: 12px 16px; text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; background: #f8fafc; }
+    .data-table td { padding: 12px 16px; font-size: 0.875rem; border-bottom: 1px solid var(--border-color); }
+
+    /* Summary */
+    .summary-card { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .summary-title { text-align: center; color: #166534; margin-bottom: 16px; }
+    .summary-stats { display: flex; justify-content: center; gap: 48px; }
+    .stat-item { text-align: center; }
+    .stat-value { font-size: 2rem; font-weight: 700; }
+    .stat-label { font-size: 0.875rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       CONFIGURATION - Edit this section for your product
+       ═══════════════════════════════════════════════════════════════ -->
+
+  <!-- Header -->
+  <div class="header">
+    <h1>Product Name</h1>
+    <span class="badge">DEMO</span>
+  </div>
+
+  <!-- Navigation - Add/remove tabs as needed -->
+  <div class="nav">
+    <button class="nav-btn active" data-page="demo1">Demo 1</button>
+    <button class="nav-btn" data-page="demo2">Demo 2</button>
+    <button class="nav-btn" data-page="demo3">Demo 3</button>
+  </div>
+
+  <div class="main">
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         DEMO 1 - Customize this section
+         ═══════════════════════════════════════════════════════════════ -->
+    <div id="demo1" class="demo-page active">
+      <div class="hero hero-1">
+        <div>
+          <h2>Demo 1 - Feature Name</h2>
+          <div class="hero-features">
+            <span>✓ Feature A</span>
+            <span>✓ Feature B</span>
+            <span>✓ Feature C</span>
+          </div>
+        </div>
+        <button id="startDemo1" class="btn btn-primary">Start Demo</button>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left Panel -->
+        <div class="card">
+          <h3 style="margin-bottom: 16px;">Test Items</h3>
+
+          <div id="demo1Progress" class="progress-container" style="display: none;">
+            <div class="progress-header">
+              <span>Progress</span>
+              <span id="demo1Percent">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div id="demo1ProgressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="demo1Items" class="item-list">
+            <!-- Items will be generated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Right Panel - Events -->
+        <div class="card">
+          <h3 style="margin-bottom: 16px;">Live Events</h3>
+          <div id="demo1Events" class="events-container">
+            <div class="events-empty">
+              <div style="font-size: 2rem; margin-bottom: 8px;">🚀</div>
+              <div>Click "Start Demo" to begin</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="card">
+        <h3 style="margin-bottom: 16px;">Features</h3>
+        <div class="grid-4" id="demo1Features">
+          <!-- Features will be generated by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Summary (shown after demo completes) -->
+      <div id="demo1Summary" class="card summary-card" style="display: none;">
+        <h3 class="summary-title">Demo Complete!</h3>
+        <div class="summary-stats">
+          <div class="stat-item">
+            <div class="stat-value" style="color: var(--success-color);" id="demo1Success">0</div>
+            <div class="stat-label">Successful</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" style="color: var(--danger-color);" id="demo1Errors">0</div>
+            <div class="stat-label">Errors</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         DEMO 2 - Settings/Configuration Demo
+         ═══════════════════════════════════════════════════════════════ -->
+    <div id="demo2" class="demo-page">
+      <div class="hero hero-2">
+        <div>
+          <h2>Demo 2 - Settings & Configuration</h2>
+          <div class="hero-features">
+            <span>✓ Toggle features</span>
+            <span>✓ View logs</span>
+            <span>✓ Manage rules</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 16px;">Feature Toggles</h3>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">Enable or disable features. Changes take effect immediately.</p>
+        <div id="demo2Toggles">
+          <!-- Toggles will be generated by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         DEMO 3 - Data Table Demo
+         ═══════════════════════════════════════════════════════════════ -->
+    <div id="demo3" class="demo-page">
+      <div class="hero hero-3">
+        <div>
+          <h2>Demo 3 - Data & Reports</h2>
+          <div class="hero-features">
+            <span>✓ View data</span>
+            <span>✓ Search & filter</span>
+            <span>✓ Export reports</span>
+          </div>
+        </div>
+        <button id="loadDemo3Data" class="btn btn-primary">Load Data</button>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+          <input type="text" placeholder="Search..." style="flex: 1; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px;">
+          <select style="padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px;">
+            <option>All Types</option>
+            <option>Type A</option>
+            <option>Type B</option>
+          </select>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="demo3Table">
+            <tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 40px;">Click "Load Data" to populate table</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       JAVASCRIPT - Edit the CONFIG and DATA sections below
+       ═══════════════════════════════════════════════════════════════ -->
+  <script>
+    // ═══════════════════════════════════════════════════════════════
+    // CONFIGURATION - Edit this data for your demo
+    // ═══════════════════════════════════════════════════════════════
+
+    const CONFIG = {
+      // Demo 1 - Test items
+      testItems: [
+        { name: 'test-item-1.example.com', category: 'Category A', shouldSucceed: false },
+        { name: 'test-item-2.example.com', category: 'Category A', shouldSucceed: false },
+        { name: 'test-item-3.example.com', category: 'Category B', shouldSucceed: false },
+        { name: 'good-item-1.example.com', category: 'Category C', shouldSucceed: true },
+        { name: 'good-item-2.example.com', category: 'Category C', shouldSucceed: true },
+      ],
+
+      // Demo 1 - Features
+      features: [
+        { icon: '🛡️', name: 'Feature 1', desc: 'Description of feature 1' },
+        { icon: '🔒', name: 'Feature 2', desc: 'Description of feature 2' },
+        { icon: '⚡', name: 'Feature 3', desc: 'Description of feature 3' },
+        { icon: '🎯', name: 'Feature 4', desc: 'Description of feature 4' },
+      ],
+
+      // Demo 2 - Toggles
+      toggles: [
+        { id: 'feature1', icon: '🛡️', name: 'Feature 1', desc: 'Enable feature 1', enabled: true },
+        { id: 'feature2', icon: '🔒', name: 'Feature 2', desc: 'Enable feature 2', enabled: true },
+        { id: 'feature3', icon: '⚡', name: 'Feature 3', desc: 'Enable feature 3', enabled: false },
+        { id: 'feature4', icon: '🎯', name: 'Feature 4', desc: 'Enable feature 4', enabled: true },
+      ],
+
+      // Demo 3 - Table data
+      tableData: [
+        { name: 'Item Alpha', type: 'Type A', status: 'Active', date: '2024-01-15' },
+        { name: 'Item Beta', type: 'Type B', status: 'Pending', date: '2024-01-14' },
+        { name: 'Item Gamma', type: 'Type A', status: 'Active', date: '2024-01-13' },
+        { name: 'Item Delta', type: 'Type B', status: 'Inactive', date: '2024-01-12' },
+        { name: 'Item Epsilon', type: 'Type A', status: 'Active', date: '2024-01-11' },
+      ],
+    };
+
+    // ═══════════════════════════════════════════════════════════════
+    // IMPLEMENTATION - Generally don't need to edit below
+    // ═══════════════════════════════════════════════════════════════
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.demo-page').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.page).classList.add('active');
+      });
+    });
+
+    // Initialize Demo 1 Items
+    function initDemo1() {
+      const container = document.getElementById('demo1Items');
+      container.innerHTML = CONFIG.testItems.map(item => `
+        <div class="item-row" data-item="${item.name}">
+          <span class="item-icon pending">○</span>
+          <code class="item-name">${item.name}</code>
+          <span class="item-tag">${item.category}</span>
+        </div>
+      `).join('');
+
+      const featuresContainer = document.getElementById('demo1Features');
+      featuresContainer.innerHTML = CONFIG.features.map(f => `
+        <div class="feature-card">
+          <div class="feature-header">
+            <span class="feature-icon">${f.icon}</span>
+            <span class="feature-name">${f.name}</span>
+          </div>
+          <div class="feature-desc">${f.desc}</div>
+          <span class="feature-badge">ENABLED</span>
+        </div>
+      `).join('');
+    }
+
+    // Initialize Demo 2 Toggles
+    function initDemo2() {
+      const container = document.getElementById('demo2Toggles');
+      container.innerHTML = CONFIG.toggles.map(t => `
+        <div style="display: flex; align-items: center; gap: 16px; padding: 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 8px;">
+          <span style="font-size: 1.25rem;">${t.icon}</span>
+          <div style="flex: 1;">
+            <div style="font-weight: 600;">${t.name}</div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted);">${t.desc}</div>
+          </div>
+          <div class="toggle ${t.enabled ? 'active' : ''}" data-toggle="${t.id}"></div>
+        </div>
+      `).join('');
+
+      // Add toggle listeners
+      document.querySelectorAll('.toggle').forEach(toggle => {
+        toggle.addEventListener('click', () => toggle.classList.toggle('active'));
+      });
+    }
+
+    // Run Demo 1
+    let demo1Running = false;
+    document.getElementById('startDemo1').addEventListener('click', async () => {
+      if (demo1Running) return;
+      demo1Running = true;
+
+      const btn = document.getElementById('startDemo1');
+      btn.textContent = 'Running...';
+      btn.disabled = true;
+
+      // Reset
+      document.getElementById('demo1Progress').style.display = 'block';
+      document.getElementById('demo1Summary').style.display = 'none';
+      document.getElementById('demo1Events').innerHTML = '';
+      document.querySelectorAll('#demo1Items .item-row').forEach(row => {
+        row.classList.remove('testing');
+        const icon = row.querySelector('.item-icon');
+        icon.className = 'item-icon pending';
+        icon.textContent = '○';
+      });
+
+      let successCount = 0, errorCount = 0;
+
+      for (let i = 0; i < CONFIG.testItems.length; i++) {
+        const item = CONFIG.testItems[i];
+        const row = document.querySelector(`[data-item="${item.name}"]`);
+        const icon = row.querySelector('.item-icon');
+
+        // Testing state
+        row.classList.add('testing');
+        icon.className = 'item-icon testing';
+        icon.textContent = '◐';
+
+        await sleep(1500);
+
+        // Result
+        row.classList.remove('testing');
+        const success = item.shouldSucceed;
+        if (success) {
+          icon.className = 'item-icon success';
+          icon.textContent = '✓';
+          successCount++;
+        } else {
+          icon.className = 'item-icon error';
+          icon.textContent = '✕';
+          errorCount++;
+        }
+
+        // Add event
+        const eventsContainer = document.getElementById('demo1Events');
+        eventsContainer.insertAdjacentHTML('afterbegin', `
+          <div class="event-card ${success ? 'success' : 'error'}">
+            <div class="event-header">
+              <span class="event-badge ${success ? 'success' : 'error'}">${success ? 'SUCCESS' : 'ERROR'}</span>
+              <code style="font-weight: 600;">${item.name}</code>
+            </div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted);">Category: ${item.category} • just now</div>
+          </div>
+        `);
+
+        // Update progress
+        const progress = ((i + 1) / CONFIG.testItems.length) * 100;
+        document.getElementById('demo1Percent').textContent = Math.round(progress) + '%';
+        document.getElementById('demo1ProgressFill').style.width = progress + '%';
+      }
+
+      // Complete
+      document.getElementById('demo1ProgressFill').classList.add('complete');
+      document.getElementById('demo1Summary').style.display = 'block';
+      document.getElementById('demo1Success').textContent = successCount;
+      document.getElementById('demo1Errors').textContent = errorCount;
+
+      btn.textContent = 'Run Again';
+      btn.disabled = false;
+      demo1Running = false;
+    });
+
+    // Load Demo 3 Data
+    document.getElementById('loadDemo3Data').addEventListener('click', async () => {
+      const btn = document.getElementById('loadDemo3Data');
+      btn.textContent = 'Loading...';
+      btn.disabled = true;
+
+      const tbody = document.getElementById('demo3Table');
+      tbody.innerHTML = '';
+
+      for (const item of CONFIG.tableData) {
+        await sleep(500);
+        const statusClass = item.status === 'Active' ? 'success' : item.status === 'Pending' ? 'warning' : 'error';
+        tbody.insertAdjacentHTML('beforeend', `
+          <tr>
+            <td style="font-weight: 500;">${item.name}</td>
+            <td><span style="padding: 2px 8px; background: #e0e7ff; color: #3730a3; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">${item.type}</span></td>
+            <td><span class="event-badge ${statusClass}">${item.status}</span></td>
+            <td style="color: var(--text-muted);">${item.date}</td>
+          </tr>
+        `);
+      }
+
+      btn.textContent = 'Refresh Data';
+      btn.disabled = false;
+    });
+
+    // Helper
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // Initialize on load
+    initDemo1();
+    initDemo2();
+  </script>
+</body>
+</html>

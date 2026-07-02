@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akamai Developer Tools - Claude Code Skills</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #10b981;
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        nav {
+            background: #f8f9fa;
+            padding: 20px 40px;
+            border-bottom: 2px solid #e9ecef;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #667eea;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        main {
+            padding: 40px;
+        }
+
+        section {
+            margin-bottom: 60px;
+        }
+
+        section h2 {
+            font-size: 2em;
+            color: #1e3c72;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        section h3 {
+            font-size: 1.5em;
+            color: #2a5298;
+            margin: 30px 0 15px 0;
+        }
+
+        .tool-card {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .tool-card h4 {
+            color: #1e3c72;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .tool-card p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .tool-features {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .tool-features li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .tool-features li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+
+        .command-example {
+            background: #e8f4f8;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .command-example code {
+            color: #1565C0;
+            background: transparent;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .quick-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .quick-start h3 {
+            color: white;
+            margin-top: 0;
+        }
+
+        .quick-start pre {
+            background: rgba(0,0,0,0.3);
+        }
+
+        footer {
+            background: #1e3c72;
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .skill-link {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin: 10px 10px 10px 0;
+            transition: all 0.3s ease;
+        }
+
+        .skill-link:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Akamai Developer Tools</h1>
+            <p>Claude Code Skills for Jira, Confluence, Bitbucket & More</p>
+            <div class="status-badge">✓ All Systems Operational</div>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#jira">Jira</a></li>
+                <li><a href="#confluence">Confluence</a></li>
+                <li><a href="#bitbucket">Bitbucket</a></li>
+                <li><a href="#setup">Setup</a></li>
+                <li><a href="#mcp">MCP Integration</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="overview">
+                <h2>Overview</h2>
+                <p>Comprehensive CLI and MCP integration for Akamai's internal developer tools. All tools use <strong>mTLS certificate authentication</strong> with your engineering certificates.</p>
+
+                <div class="tool-card">
+                    <h4>Available Skills</h4>
+                    <a href="skill.md" class="skill-link">Main Skill: akamai-jira-mcp</a>
+                    <a href="../dexp-jira/skill.md" class="skill-link">DEXP Jira CLI</a>
+                    <a href="../dexp-confluence/skill.md" class="skill-link">DEXP Confluence CLI</a>
+                    <a href="../dexp-bitbucket/skill.md" class="skill-link">DEXP Bitbucket PR Review</a>
+                </div>
+
+                <h3>Supported Systems</h3>
+                <table>
+                    <tr>
+                        <th>System</th>
+                        <th>URL</th>
+                        <th>CLI Tool</th>
+                        <th>MCP Server</th>
+                    </tr>
+                    <tr>
+                        <td>Jira</td>
+                        <td>track.akamai.com</td>
+                        <td>jira / dexp-jira</td>
+                        <td>✓ jira-mcp</td>
+                    </tr>
+                    <tr>
+                        <td>Confluence</td>
+                        <td>collaborate.akamai.com</td>
+                        <td>dexp-confluence</td>
+                        <td>— (CLI wrapper)</td>
+                    </tr>
+                    <tr>
+                        <td>Bitbucket</td>
+                        <td>git.source.akamai.com</td>
+                        <td>dexp-review</td>
+                        <td>— (CLI wrapper)</td>
+                    </tr>
+                    <tr>
+                        <td>Jenkins</td>
+                        <td>lunabuild.akamai.com</td>
+                        <td>dexp-jenkins</td>
+                        <td>— (CLI wrapper)</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="jira">
+                <h2>Jira Integration</h2>
+
+                <div class="tool-card">
+                    <h4>Option 1: jira CLI + jira-mcp (Recommended)</h4>
+                    <p><strong>Tool:</strong> ankitpokhrel/jira-cli with custom MCP server</p>
+                    <p><strong>Status:</strong> <span style="color: #10b981;">✓ Working</span></p>
+                    <ul class="tool-features">
+                        <li>Full MCP integration with Claude Code</li>
+                        <li>Natural language queries</li>
+                        <li>Issue management (create, update, transition)</li>
+                        <li>JQL search support</li>
+                        <li>Comments and attachments</li>
+                    </ul>
+                </div>
+
+                <div class="tool-card">
+                    <h4>Option 2: dexp-jira CLI</h4>
+                    <p><strong>Tool:</strong> Official Akamai DEXP AI Tools</p>
+                    <p><strong>Status:</strong> <span style="color: #10b981;">✓ Working</span></p>
+                    <ul class="tool-features">
+                        <li>Python-based CLI</li>
+                        <li>mTLS authentication built-in</li>
+                        <li>JSON output for automation</li>
+                        <li>Complete Jira REST API coverage</li>
+                    </ul>
+                </div>
+
+                <div class="quick-start">
+                    <h3>Quick Start - Jira CLI</h3>
+                    <pre><code># Installation
+brew install ankitpokhrel/jira-cli/jira-cli
+
+# Configuration (already done)
+cat ~/.config/.jira/.config.yml
+
+# Common commands
+jira issue view BWVONE-48011
+jira issue list -a sumeetg
+jira issue create -tBug -s"API timeout" -y</code></pre>
+                </div>
+
+                <div class="quick-start">
+                    <h3>Quick Start - dexp-jira</h3>
+                    <pre><code># Activate environment
+cd ~/EAA/dexp-ai-tools
+source .venv/bin/activate
+
+# Common commands
+dexp-jira get BWVONE-48011
+dexp-jira search "assignee = currentUser() AND status = Open"
+dexp-jira create BWVONE --summary "Bug title" --type Bug --priority High
+dexp-jira transition BWVONE-48011 "In Progress"</code></pre>
+                </div>
+
+                <h3>JQL Examples</h3>
+                <div class="command-example">
+                    <code># My open issues<br>
+                    assignee = currentUser() AND status = Open<br><br>
+                    # High priority bugs<br>
+                    project = BWVONE AND type = Bug AND priority = High<br><br>
+                    # Recent updates<br>
+                    updated >= -7d AND project = BWVONE<br><br>
+                    # Complex query<br>
+                    project = BWVONE AND assignee = sumeetg AND status IN ('Open', 'In Progress') ORDER BY priority DESC</code>
+                </div>
+            </section>
+
+            <section id="confluence">
+                <h2>Confluence Integration</h2>
+
+                <div class="tool-card">
+                    <h4>dexp-confluence CLI</h4>
+                    <p><strong>Tool:</strong> Official Akamai DEXP AI Tools</p>
+                    <p><strong>Status:</strong> <span style="color: #10b981;">✓ Working</span></p>
+                    <ul class="tool-features">
+                        <li>Search pages by keyword</li>
+                        <li>Get page content by ID or title</li>
+                        <li>List spaces and child pages</li>
+                        <li>JSON output for parsing</li>
+                        <li>Space-filtered searches</li>
+                    </ul>
+                </div>
+
+                <div class="quick-start">
+                    <h3>Quick Start - Confluence</h3>
+                    <pre><code># Activate environment
+cd ~/EAA/dexp-ai-tools
+source .venv/bin/activate
+
+# Search pages
+dexp-confluence search "API documentation" --limit 10
+dexp-confluence search "deployment" --space EAAGOV --limit 5
+
+# Get page content
+dexp-confluence get 1326231217 --content
+
+# Get by title
+dexp-confluence get-by-title "Deployment Guide" --space EAAGOV
+
+# List spaces
+dexp-confluence spaces --limit 10
+
+# List child pages
+dexp-confluence children 1326231217</code></pre>
+                </div>
+
+                <h3>Common Akamai Spaces</h3>
+                <table>
+                    <tr>
+                        <th>Space Key</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td>EAAGOV</td>
+                        <td>EAA Government</td>
+                        <td>Enterprise Application Access (Government)</td>
+                    </tr>
+                    <tr>
+                        <td>PORTALENG</td>
+                        <td>Portal Engineering</td>
+                        <td>Portal engineering documentation</td>
+                    </tr>
+                    <tr>
+                        <td>PLATFORM</td>
+                        <td>Platform</td>
+                        <td>Platform documentation</td>
+                    </tr>
+                    <tr>
+                        <td>SECURITY</td>
+                        <td>Security</td>
+                        <td>Security & compliance docs</td>
+                    </tr>
+                    <tr>
+                        <td>DEVOPS</td>
+                        <td>DevOps</td>
+                        <td>DevOps processes</td>
+                    </tr>
+                </table>
+
+                <h3>CQL Examples</h3>
+                <div class="command-example">
+                    <code># Search in specific space<br>
+                    text ~ "kubernetes" AND space = "PLATFORM"<br><br>
+                    # Pages with label<br>
+                    space = "EAAGOV" AND label = "api"<br><br>
+                    # Recent updates<br>
+                    space = "PORTALENG" AND lastModified >= now("-30d")<br><br>
+                    # Multiple keywords<br>
+                    text ~ "deployment guide" AND space IN ("EAAGOV", "DEVOPS")</code>
+                </div>
+            </section>
+
+            <section id="bitbucket">
+                <h2>Bitbucket PR Review</h2>
+
+                <div class="tool-card">
+                    <h4>dexp-review CLI</h4>
+                    <p><strong>Tool:</strong> Official Akamai DEXP AI Tools</p>
+                    <p><strong>Status:</strong> <span style="color: #10b981;">✓ Working</span></p>
+                    <ul class="tool-features">
+                        <li>Fetch PR data with diffs</li>
+                        <li>Post summary comments</li>
+                        <li>Post inline code comments</li>
+                        <li>AI-powered code review workflow</li>
+                        <li>Security and quality checks</li>
+                    </ul>
+                </div>
+
+                <div class="quick-start">
+                    <h3>Quick Start - PR Review</h3>
+                    <pre><code># Activate environment
+cd ~/EAA/dexp-ai-tools
+source .venv/bin/activate
+
+# Fetch PR for review
+dexp-review 806 agent EAA
+
+# JSON output
+dexp-review 806 agent EAA --json > pr-data.json
+
+# Post summary comment
+dexp-review 806 agent EAA --post-summary "LGTM! Approved for merge."
+
+# Post inline comments from findings
+dexp-review 806 agent EAA --post-issues findings.json</code></pre>
+                </div>
+
+                <h3>Review Workflow</h3>
+                <div class="command-example">
+                    <code># 1. Fetch PR<br>
+                    dexp-review 806 agent EAA --json > pr.json<br><br>
+                    # 2. Analyze with AI (Claude, GPT, etc.)<br>
+                    # Generate findings.json from analysis<br><br>
+                    # 3. Post inline comments<br>
+                    dexp-review 806 agent EAA --post-issues findings.json<br><br>
+                    # 4. Post summary<br>
+                    dexp-review 806 agent EAA --post-summary "Review complete. See inline comments."</code>
+                </div>
+
+                <h3>Findings JSON Format</h3>
+                <pre><code>{
+  "issues": [
+    {
+      "file": "src/main/java/com/akamai/Service.java",
+      "line": 45,
+      "severity": "HIGH",
+      "message": "Potential SQL injection. Use prepared statements.",
+      "category": "security"
+    },
+    {
+      "file": "src/components/Auth.ts",
+      "line": 23,
+      "severity": "MEDIUM",
+      "message": "Missing error handling for API call.",
+      "category": "error-handling"
+    }
+  ]
+}</code></pre>
+
+                <h3>Severity Levels</h3>
+                <table>
+                    <tr>
+                        <th>Level</th>
+                        <th>Icon</th>
+                        <th>Use Case</th>
+                    </tr>
+                    <tr>
+                        <td>CRITICAL</td>
+                        <td>🔴</td>
+                        <td>Security vulnerabilities, data loss risks</td>
+                    </tr>
+                    <tr>
+                        <td>HIGH</td>
+                        <td>🟠</td>
+                        <td>Major bugs, significant design issues</td>
+                    </tr>
+                    <tr>
+                        <td>MEDIUM</td>
+                        <td>🟡</td>
+                        <td>Code quality issues, minor bugs</td>
+                    </tr>
+                    <tr>
+                        <td>LOW</td>
+                        <td>🔵</td>
+                        <td>Style suggestions, minor improvements</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="setup">
+                <h2>Installation & Setup</h2>
+
+                <div class="success-box">
+                    <strong>✓ Already Configured</strong><br>
+                    All tools are installed and configured with mTLS authentication.
+                </div>
+
+                <h3>DEXP AI Tools Setup</h3>
+                <pre><code># Clone repository
+cd ~/EAA
+git clone ssh://git@git.source.akamai.com:7999/dexp/dexp-ai-tools.git
+cd dexp-ai-tools
+
+# Configure environment
+cp .env.example .env
+# Edit .env with your settings
+
+# Install package
+uv venv
+uv pip install -e .
+
+# Fix bugs (IMPORTANT)
+sed -i '' 's/settings\.confluence\.base_url/settings.confluence.url/g' \
+  src/dexp_ai_tools/clients/confluence.py
+sed -i '' 's/settings\.jira\.base_url/settings.jira.url/g' \
+  src/dexp_ai_tools/clients/jira.py
+
+# Verify
+source .venv/bin/activate
+dexp-jira get BWVONE-48011
+dexp-confluence spaces --limit 5
+dexp-review 806 agent EAA</code></pre>
+
+                <h3>Jira CLI Setup</h3>
+                <pre><code># Install
+brew install ankitpokhrel/jira-cli/jira-cli
+
+# Initialize (already done)
+jira init
+
+# Configuration location
+cat ~/.config/.jira/.config.yml
+
+# Test
+jira issue view BWVONE-48011</code></pre>
+
+                <h3>Certificate Configuration</h3>
+                <div class="info-box">
+                    <strong>Certificate Locations:</strong><br>
+                    • Client Certificate: <code>~/.certs/sumeetg.crt</code><br>
+                    • Private Key: <code>~/.certs/sumeetg.key</code><br>
+                    • CA Certificate: <code>~/.certs/akamai_ca.pem</code>
+                </div>
+
+                <h3>Environment Variables (.env)</h3>
+                <pre><code># User Configuration
+DEXP_USER=sumeetg
+
+# Certificate Paths
+CERT_PATH=~/.certs/sumeetg.crt
+KEY_PATH=~/.certs/sumeetg.key
+
+# Jira Configuration
+JIRA_URL=https://track-api.akamai.com
+JIRA_API_BASE=/jira/rest/api/2
+JIRA_CERT_PATH=${CERT_PATH}
+JIRA_KEY_PATH=${KEY_PATH}
+
+# Confluence Configuration
+CONFLUENCE_URL=https://api.collaborate.akamai.com
+CONFLUENCE_API_BASE=/confluence/rest/api
+CONFLUENCE_CERT_PATH=${CERT_PATH}
+CONFLUENCE_KEY_PATH=${KEY_PATH}
+
+# Bitbucket Configuration
+BITBUCKET_BASE_URL=https://api.git.source.akamai.com
+BITBUCKET_CERT_PATH=${CERT_PATH}
+BITBUCKET_KEY_PATH=${KEY_PATH}</code></pre>
+
+                <h3>Verification Script</h3>
+                <p>Run the automated verification script:</p>
+                <pre><code>bash ~/.claude/skills/akamai-jira-mcp/verify.sh</code></pre>
+            </section>
+
+            <section id="mcp">
+                <h2>MCP Integration</h2>
+
+                <div class="tool-card">
+                    <h4>jira-mcp Server</h4>
+                    <p><strong>Location:</strong> ~/EAA/jira-mcp</p>
+                    <p><strong>Framework:</strong> FastMCP</p>
+                    <p><strong>Status:</strong> <span style="color: #10b981;">✓ Configured</span></p>
+                    <ul class="tool-features">
+                        <li>Automatic integration with Claude Code</li>
+                        <li>Natural language issue queries</li>
+                        <li>Issue creation, updates, transitions</li>
+                        <li>JQL search execution</li>
+                        <li>Comment management</li>
+                    </ul>
+                </div>
+
+                <h3>MCP Server Configuration</h3>
+                <p>Location: <code>~/.config/claude/claude_desktop_config.json</code></p>
+                <pre><code>{
+  "mcpServers": {
+    "akamai-jira": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/Users/sumeetg/EAA/jira-mcp",
+        "run",
+        "jira-mcp"
+      ],
+      "env": {
+        "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+      }
+    }
+  }
+}</code></pre>
+
+                <h3>Available MCP Tools</h3>
+                <table>
+                    <tr>
+                        <th>Tool</th>
+                        <th>Description</th>
+                        <th>Example</th>
+                    </tr>
+                    <tr>
+                        <td>search_issues</td>
+                        <td>Search using JQL</td>
+                        <td>Find my open issues</td>
+                    </tr>
+                    <tr>
+                        <td>get_issue</td>
+                        <td>Get issue details</td>
+                        <td>Show BWVONE-48011</td>
+                    </tr>
+                    <tr>
+                        <td>create_issue</td>
+                        <td>Create new issue</td>
+                        <td>Create bug for API timeout</td>
+                    </tr>
+                    <tr>
+                        <td>update_issue</td>
+                        <td>Update issue fields</td>
+                        <td>Set priority to High</td>
+                    </tr>
+                    <tr>
+                        <td>transition_issue</td>
+                        <td>Move issue status</td>
+                        <td>Move to In Progress</td>
+                    </tr>
+                    <tr>
+                        <td>add_comment</td>
+                        <td>Add comment</td>
+                        <td>Add deployment note</td>
+                    </tr>
+                </table>
+
+                <h3>Using MCP in Claude Code</h3>
+                <div class="command-example">
+                    <p>Natural language examples:</p>
+                    <code>• "Show me BWVONE-48011"<br>
+                    • "Find all my open issues in BWVONE"<br>
+                    • "Create a critical bug for API timeout"<br>
+                    • "Assign BWVONE-48011 to ckumar and set priority to High"<br>
+                    • "Move BWVONE-48011 to In Progress"<br>
+                    • "Add comment to BWVONE-48011: Deployed to staging"</code>
+                </div>
+
+                <div class="warning-box">
+                    <strong>Testing MCP Server:</strong><br>
+                    Restart Claude Code and test in a new session:<br>
+                    <code>cd ~/EAA/agent && claude</code>
+                </div>
+            </section>
+
+            <section id="troubleshooting">
+                <h2>Troubleshooting</h2>
+
+                <h3>Common Issues</h3>
+
+                <div class="tool-card">
+                    <h4>Command not found (DEXP tools)</h4>
+                    <pre><code>cd ~/EAA/dexp-ai-tools
+source .venv/bin/activate</code></pre>
+                </div>
+
+                <div class="tool-card">
+                    <h4>"base_url" attribute error</h4>
+                    <p>Run the bug fix commands:</p>
+                    <pre><code>cd ~/EAA/dexp-ai-tools
+sed -i '' 's/settings\.confluence\.base_url/settings.confluence.url/g' \
+  src/dexp_ai_tools/clients/confluence.py
+sed -i '' 's/settings\.jira\.base_url/settings.jira.url/g' \
+  src/dexp_ai_tools/clients/jira.py</code></pre>
+                </div>
+
+                <div class="tool-card">
+                    <h4>Certificate errors</h4>
+                    <p>Verify certificates exist:</p>
+                    <pre><code>ls -la ~/.certs/sumeetg.{crt,key}
+ls -la ~/.certs/akamai_ca.pem</code></pre>
+                </div>
+
+                <div class="tool-card">
+                    <h4>Jira CLI "open : no such file or directory"</h4>
+                    <p>Re-run initialization:</p>
+                    <pre><code>jira init</code></pre>
+                </div>
+
+                <div class="tool-card">
+                    <h4>MCP server not working</h4>
+                    <p>Check configuration and restart Claude Code:</p>
+                    <pre><code>cat ~/.config/claude/claude_desktop_config.json
+# Fix any issues, then restart Claude Code</code></pre>
+                </div>
+            </section>
+
+            <section id="resources">
+                <h2>Resources</h2>
+
+                <h3>Internal Links</h3>
+                <table>
+                    <tr>
+                        <th>System</th>
+                        <th>URL</th>
+                    </tr>
+                    <tr>
+                        <td>Jira</td>
+                        <td><a href="https://track.akamai.com/jira">track.akamai.com/jira</a></td>
+                    </tr>
+                    <tr>
+                        <td>Confluence</td>
+                        <td><a href="https://collaborate.akamai.com">collaborate.akamai.com</a></td>
+                    </tr>
+                    <tr>
+                        <td>Bitbucket</td>
+                        <td><a href="https://git.source.akamai.com">git.source.akamai.com</a></td>
+                    </tr>
+                    <tr>
+                        <td>Jenkins</td>
+                        <td><a href="https://lunabuild.akamai.com">lunabuild.akamai.com</a></td>
+                    </tr>
+                </table>
+
+                <h3>Repositories</h3>
+                <table>
+                    <tr>
+                        <th>Tool</th>
+                        <th>Repository</th>
+                    </tr>
+                    <tr>
+                        <td>DEXP AI Tools</td>
+                        <td><a href="https://git.source.akamai.com/projects/DEXP/repos/dexp-ai-tools">DEXP/dexp-ai-tools</a></td>
+                    </tr>
+                    <tr>
+                        <td>jira-mcp</td>
+                        <td>~/EAA/jira-mcp (local)</td>
+                    </tr>
+                    <tr>
+                        <td>Jira CLI</td>
+                        <td><a href="https://github.com/ankitpokhrel/jira-cli">ankitpokhrel/jira-cli</a></td>
+                    </tr>
+                </table>
+
+                <h3>Documentation</h3>
+                <ul class="tool-features">
+                    <li><a href="DEXP-TOOLS-SETUP.md">DEXP Tools Setup Guide</a></li>
+                    <li><a href="../dexp-jira/skill.md">DEXP Jira Skill</a></li>
+                    <li><a href="../dexp-confluence/skill.md">DEXP Confluence Skill</a></li>
+                    <li><a href="../dexp-bitbucket/skill.md">DEXP Bitbucket Skill</a></li>
+                    <li><a href="skill.md">Main Akamai Jira MCP Skill</a></li>
+                </ul>
+            </section>
+        </main>
+
+        <footer>
+            <p><strong>Akamai Developer Tools for Claude Code</strong></p>
+            <p>All tools configured with mTLS authentication</p>
+            <p style="margin-top: 15px; opacity: 0.8;">Generated: 2026-04-13 | Version 1.0.0</p>
+        </footer>
+    </div>
+</body>
+</html>

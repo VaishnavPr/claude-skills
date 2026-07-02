@@ -1,0 +1,28 @@
+{
+  "rules": [
+    {
+      "name": "no-circular-dependencies",
+      "description": "Prevent circular dependencies between packages",
+      "pattern": "^(?!.*->.*->.*\\1)",
+      "severity": "error"
+    },
+    {
+      "name": "api-layer-isolation",
+      "description": "API layer should only depend on service layer",
+      "allowed": ["api -> service", "service -> data"],
+      "denied": ["api -> data", "data -> api"],
+      "severity": "error"
+    },
+    {
+      "name": "clean-architecture",
+      "description": "Enforce clean architecture boundaries",
+      "layers": [
+        {"name": "domain", "canDependOn": []},
+        {"name": "application", "canDependOn": ["domain"]},
+        {"name": "infrastructure", "canDependOn": ["domain", "application"]},
+        {"name": "interface", "canDependOn": ["domain", "application"]}
+      ],
+      "severity": "error"
+    }
+  ]
+}

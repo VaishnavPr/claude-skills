@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linode DNS Protect - Interactive Demo</title>
+  <link rel="icon" href="https://www.linode.com/favicon.svg">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #333; }
+
+    /* Header */
+    .header { background: #1a1a2e; color: white; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+    .header h1 { font-size: 1.25rem; font-weight: 600; }
+    .header .badge { background: #009cde; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+
+    /* Navigation */
+    .nav { background: white; border-bottom: 1px solid #e2e8f0; padding: 0 24px; display: flex; gap: 8px; }
+    .nav-btn { padding: 12px 16px; border: none; background: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; color: #64748b; border-bottom: 2px solid transparent; transition: all 0.2s; }
+    .nav-btn:hover { color: #1a1a2e; }
+    .nav-btn.active { color: #009cde; border-bottom-color: #009cde; }
+    .nav-btn .icon { margin-right: 6px; }
+
+    /* Main */
+    .main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .demo-page { display: none; }
+    .demo-page.active { display: block; }
+
+    /* Cards */
+    .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 24px; }
+
+    /* Hero sections */
+    .hero { color: white; padding: 16px 20px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .hero-essentials { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+    .hero-visibility { background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%); }
+    .hero-advanced { background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%); }
+    .hero h2 { margin: 0 0 4px 0; font-size: 1.25rem; }
+    .hero-features { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8125rem; opacity: 0.85; }
+
+    /* Buttons */
+    .btn { padding: 10px 20px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; font-size: 0.875rem; transition: all 0.2s; }
+    .btn-primary { background: #10b981; color: white; }
+    .btn-primary:hover { background: #059669; }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-secondary { background: #e2e8f0; color: #475569; }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    /* Grid */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    @media (max-width: 768px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+
+    /* VM Card */
+    .vm-card { padding: 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 20px; }
+    .vm-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .vm-name { font-weight: 600; }
+    .badge-protected { padding: 4px 12px; border-radius: 12px; background: #dcfce7; color: #166534; font-size: 0.75rem; font-weight: 600; }
+    .vm-details { font-size: 0.875rem; color: #64748b; }
+    .vm-details code { background: #e2e8f0; padding: 2px 6px; border-radius: 4px; }
+
+    /* Progress bar */
+    .progress-container { margin-bottom: 20px; }
+    .progress-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.875rem; }
+    .progress-bar { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #3b82f6; transition: width 0.3s ease; }
+    .progress-fill.complete { background: #10b981; }
+
+    /* Domain list */
+    .domain-list { display: flex; flex-direction: column; gap: 8px; }
+    .domain-row { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 6px; transition: background 0.2s; }
+    .domain-row.testing { background: #eff6ff; }
+    .domain-icon { width: 20px; font-weight: 600; }
+    .domain-icon.pending { color: #94a3b8; }
+    .domain-icon.testing { color: #3b82f6; animation: pulse 1s infinite; }
+    .domain-icon.blocked { color: #dc2626; }
+    .domain-icon.allowed { color: #10b981; }
+    .domain-name { flex: 1; font-family: monospace; font-size: 0.875rem; }
+    .domain-category { font-size: 0.75rem; color: #64748b; padding: 2px 8px; background: #f1f5f9; border-radius: 4px; }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    /* Events */
+    .events-container { min-height: 300px; max-height: 400px; overflow-y: auto; }
+    .events-empty { text-align: center; padding: 40px 20px; color: #94a3b8; }
+    .events-empty .icon { font-size: 2rem; margin-bottom: 8px; }
+    .event-card { padding: 12px 16px; border-radius: 8px; margin-bottom: 8px; }
+    .event-card.blocked { background: #fef2f2; border: 1px solid #fecaca; }
+    .event-card.allowed { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .event-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .event-badge { padding: 2px 8px; border-radius: 4px; color: white; font-size: 0.75rem; font-weight: 600; }
+    .event-badge.blocked { background: #dc2626; }
+    .event-badge.allowed { background: #10b981; }
+    .event-domain { font-family: monospace; font-weight: 600; }
+    .event-details { font-size: 0.8125rem; color: #64748b; }
+
+    /* Summary */
+    .summary-card { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .summary-title { text-align: center; color: #166534; margin-bottom: 16px; }
+    .summary-stats { display: flex; justify-content: center; gap: 48px; }
+    .stat-item { text-align: center; }
+    .stat-value { font-size: 2rem; font-weight: 700; }
+    .stat-value.red { color: #dc2626; }
+    .stat-value.green { color: #10b981; }
+    .stat-value.blue { color: #3b82f6; }
+    .stat-label { font-size: 0.875rem; color: #64748b; }
+
+    /* Threat categories */
+    .threat-card { padding: 16px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .threat-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .threat-icon { font-size: 1.25rem; }
+    .threat-name { font-weight: 600; font-size: 0.875rem; }
+    .threat-desc { font-size: 0.75rem; color: #64748b; margin-bottom: 8px; }
+    .threat-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.6875rem; font-weight: 600; }
+    .threat-badge.enabled { background: #dcfce7; color: #166534; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; }
+    .tab-btn { padding: 12px 16px; border: none; background: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; color: #64748b; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s; }
+    .tab-btn:hover { color: #1a1a2e; }
+    .tab-btn.active { color: #009cde; border-bottom-color: #009cde; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Logs table */
+    .logs-table { width: 100%; border-collapse: collapse; }
+    .logs-table th { padding: 12px 16px; text-align: left; font-size: 0.75rem; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; }
+    .logs-table td { padding: 12px 16px; font-size: 0.875rem; border-bottom: 1px solid #e5e7eb; }
+    .logs-table code { font-family: monospace; }
+
+    /* Policy rules */
+    .rule-row { display: flex; align-items: center; gap: 16px; padding: 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 8px; }
+    .rule-icon { font-size: 1.25rem; }
+    .rule-info { flex: 1; }
+    .rule-name { font-weight: 600; }
+    .rule-desc { font-size: 0.8125rem; color: #64748b; }
+    .toggle { width: 48px; height: 24px; background: #e2e8f0; border-radius: 12px; position: relative; cursor: pointer; transition: background 0.2s; }
+    .toggle.active { background: #10b981; }
+    .toggle::after { content: ''; position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .toggle.active::after { transform: translateX(24px); }
+
+    /* Category row */
+    .category-row { display: flex; align-items: center; gap: 16px; padding: 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 12px; }
+    .category-icon { font-size: 1.5rem; }
+    .category-info { flex: 1; }
+    .category-name { font-weight: 600; }
+    .category-desc { font-size: 0.8125rem; color: #64748b; }
+    .category-select { padding: 8px 16px; border-radius: 6px; border: 1px solid #d1d5db; font-weight: 600; font-size: 0.875rem; cursor: pointer; }
+    .category-select.allow { background: #f0fdf4; color: #10b981; }
+    .category-select.block { background: #fef2f2; color: #dc2626; }
+    .category-select.monitor { background: #fefce8; color: #ca8a04; }
+
+    /* Config boxes */
+    .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .config-box { padding: 20px; border-radius: 12px; }
+    .config-box.udp { background: #f8fafc; }
+    .config-box.tls { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .config-title { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .config-title h3 { margin: 0; font-size: 1rem; }
+    .config-desc { color: #64748b; font-size: 0.875rem; margin-bottom: 16px; }
+    .config-item { margin-bottom: 16px; }
+    .config-label { font-size: 0.75rem; color: #64748b; margin-bottom: 4px; }
+    .config-value { display: block; padding: 8px 12px; border-radius: 6px; font-family: monospace; font-size: 0.9375rem; }
+    .config-box.udp .config-value { background: #e2e8f0; }
+    .config-box.tls .config-value { background: #dcfce7; }
+    .warning-box { padding: 12px; background: #fefce8; border: 1px solid #fde047; border-radius: 6px; margin-bottom: 16px; }
+    .warning-title { font-size: 0.75rem; color: #854d0e; font-weight: 600; margin-bottom: 4px; }
+    .warning-text { font-size: 0.75rem; color: #a16207; }
+
+    /* Custom lists table */
+    .lists-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+
+    /* Client downloads */
+    .downloads-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    .downloads-table th { padding: 12px 16px; text-align: left; font-size: 0.75rem; font-weight: 600; color: #64748b; text-transform: uppercase; background: #f8fafc; }
+    .downloads-table td { padding: 12px 16px; font-size: 0.875rem; border-bottom: 1px solid #e5e7eb; }
+
+    /* Use cases */
+    .use-cases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; padding: 20px; background: #eff6ff; border-radius: 12px; }
+    .use-case { text-align: center; }
+    .use-case-icon { font-size: 1.5rem; margin-bottom: 4px; }
+    .use-case-title { font-weight: 600; font-size: 0.875rem; }
+    .use-case-desc { font-size: 0.75rem; color: #64748b; }
+
+    /* Modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: white; border-radius: 12px; padding: 24px; width: 400px; max-width: 90vw; }
+    .modal h3 { margin: 0 0 20px 0; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+    .form-group input, .form-group select { width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #d1d5db; }
+    .upload-area { border: 2px dashed #d1d5db; border-radius: 8px; padding: 24px; text-align: center; cursor: pointer; }
+    .upload-icon { font-size: 1.5rem; margin-bottom: 8px; }
+    .upload-text { color: #64748b; font-size: 0.875rem; }
+    .upload-hint { color: #94a3b8; font-size: 0.75rem; margin-top: 4px; }
+    .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#009cde" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>DNS Protect</h1>
+    <span class="badge">POC</span>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav">
+    <button class="nav-btn active" data-page="essentials"><span class="icon">✓</span>Essentials Demo</button>
+    <button class="nav-btn" data-page="visibility"><span class="icon">👁</span>Visibility Demo</button>
+    <button class="nav-btn" data-page="advanced"><span class="icon">⚙</span>Advanced Demo</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+
+    <!-- ESSENTIALS PAGE -->
+    <div id="essentials" class="demo-page active">
+      <div class="hero hero-essentials">
+        <div>
+          <h2>Essentials - Zero-Config DNS Protection</h2>
+          <div class="hero-features">
+            <span>✓ Blocks Malware, Phishing, C&C</span>
+            <span>✓ Works on VMs & LKE</span>
+            <span>✓ Real-time notifications</span>
+          </div>
+        </div>
+        <button id="startEssentialsDemo" class="btn btn-primary">Start Demo</button>
+      </div>
+
+      <div class="grid-2">
+        <!-- Protected Workload -->
+        <div class="card">
+          <h3 style="margin-bottom: 16px;">Protected Workload</h3>
+          <div class="vm-card">
+            <div class="vm-header">
+              <span class="vm-name">dns-test-vm</span>
+              <span class="badge-protected">Protected</span>
+            </div>
+            <div class="vm-details">
+              <div>IP: <code>69.164.216.218</code></div>
+              <div style="margin-top: 4px;">DNS: Akamai SIA (23.216.52.49)</div>
+            </div>
+          </div>
+
+          <div id="essentialsProgress" class="progress-container" style="display: none;">
+            <div class="progress-header">
+              <span>Security Test Progress</span>
+              <span id="essentialsProgressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div id="essentialsProgressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <h4 style="margin-bottom: 12px; font-size: 0.875rem; color: #64748b;">Test Domains</h4>
+          <div id="essentialsDomains" class="domain-list">
+            <div class="domain-row" data-domain="examplemalwaredomain.com">
+              <span class="domain-icon pending">○</span>
+              <code class="domain-name">examplemalwaredomain.com</code>
+              <span class="domain-category">Malware</span>
+            </div>
+            <div class="domain-row" data-domain="examplephishingdomain.com">
+              <span class="domain-icon pending">○</span>
+              <code class="domain-name">examplephishingdomain.com</code>
+              <span class="domain-category">Phishing</span>
+            </div>
+            <div class="domain-row" data-domain="examplec2domain.com">
+              <span class="domain-icon pending">○</span>
+              <code class="domain-name">examplec2domain.com</code>
+              <span class="domain-category">C&C</span>
+            </div>
+            <div class="domain-row" data-domain="github.com">
+              <span class="domain-icon pending">○</span>
+              <code class="domain-name">github.com</code>
+              <span class="domain-category">Technology</span>
+            </div>
+            <div class="domain-row" data-domain="google.com">
+              <span class="domain-icon pending">○</span>
+              <code class="domain-name">google.com</code>
+              <span class="domain-category">Search Engine</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Events -->
+        <div class="card">
+          <h3 style="margin-bottom: 16px;">Live Security Events</h3>
+          <div id="essentialsEvents" class="events-container">
+            <div class="events-empty">
+              <div class="icon">🛡️</div>
+              <div>Click "Start Demo" to see live threat blocking</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Threat Categories -->
+      <div class="card">
+        <h3 style="margin-bottom: 16px;">Security Threat Categories</h3>
+        <p style="color: #64748b; margin-bottom: 20px; font-size: 0.875rem;">Pre-configured threat intelligence powered by Akamai. All categories are enabled by default in Essentials tier.</p>
+        <div class="grid-4">
+          <div class="threat-card">
+            <div class="threat-header"><span class="threat-icon">🦠</span><span class="threat-name">Malware</span></div>
+            <div class="threat-desc">Viruses, trojans, ransomware</div>
+            <span class="threat-badge enabled">ENABLED</span>
+          </div>
+          <div class="threat-card">
+            <div class="threat-header"><span class="threat-icon">🎣</span><span class="threat-name">Phishing</span></div>
+            <div class="threat-desc">Credential theft sites</div>
+            <span class="threat-badge enabled">ENABLED</span>
+          </div>
+          <div class="threat-card">
+            <div class="threat-header"><span class="threat-icon">🎯</span><span class="threat-name">Command & Control</span></div>
+            <div class="threat-desc">Botnet C&C servers</div>
+            <span class="threat-badge enabled">ENABLED</span>
+          </div>
+          <div class="threat-card">
+            <div class="threat-header"><span class="threat-icon">🤖</span><span class="threat-name">Botnets</span></div>
+            <div class="threat-desc">Known botnet infrastructure</div>
+            <span class="threat-badge enabled">ENABLED</span>
+          </div>
+          <div class="threat-card">
+            <div class="threat-header"><span class="threat-icon">⛏️</span><span class="threat-name">Cryptomining</span></div>
+            <div class="threat-desc">Unauthorized mining</div>
+            <span class="threat-badge enabled">ENABLED</span>
+          </div>
+          <div class="threat-card">
+            <div class="threat-header"><span class="threat-icon">🚇</span><span class="threat-name">DNS Tunneling</span></div>
+            <div class="threat-desc">Data exfiltration over DNS</div>
+            <span class="threat-badge enabled">ENABLED</span>
+          </div>
+          <div class="threat-card">
+            <div class="threat-header"><span class="threat-icon">🆕</span><span class="threat-name">Newly Seen Domains</span></div>
+            <div class="threat-desc">Domains < 30 days old</div>
+            <span class="threat-badge enabled">ENABLED</span>
+          </div>
+          <div class="threat-card">
+            <div class="threat-header"><span class="threat-icon">🔀</span><span class="threat-name">DGA Domains</span></div>
+            <div class="threat-desc">Algorithm-generated domains</div>
+            <span class="threat-badge enabled">ENABLED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary (hidden initially) -->
+      <div id="essentialsSummary" class="card summary-card" style="display: none;">
+        <h3 class="summary-title">All threats blocked automatically. Your workload is secure.</h3>
+        <div class="summary-stats">
+          <div class="stat-item">
+            <div class="stat-value red" id="essentialsBlocked">0</div>
+            <div class="stat-label">Threats Blocked</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value green" id="essentialsAllowed">0</div>
+            <div class="stat-label">Queries Allowed</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value blue">100%</div>
+            <div class="stat-label">Malicious Blocked</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISIBILITY PAGE -->
+    <div id="visibility" class="demo-page">
+      <div class="hero hero-visibility">
+        <div>
+          <h2>Visibility - DNS Logs & Policy Management</h2>
+          <div class="hero-features">
+            <span>✓ Essentials included</span>
+            <span>✓ DNS query logs</span>
+            <span>✓ Policy viewing</span>
+            <span>✓ SIEM API access</span>
+          </div>
+        </div>
+        <button id="startVisibilityDemo" class="btn btn-primary">Run Security Test</button>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="logs">DNS Logs</button>
+          <button class="tab-btn" data-tab="rules">Policy Rules</button>
+        </div>
+
+        <!-- DNS Logs Tab -->
+        <div id="logs" class="tab-panel active">
+          <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+            <input type="text" placeholder="Search domains..." style="flex: 1; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px;">
+            <select style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px;">
+              <option>All Actions</option>
+              <option>Blocked</option>
+              <option>Allowed</option>
+            </select>
+          </div>
+          <table class="logs-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Domain</th>
+                <th>Action</th>
+                <th>Category</th>
+                <th>Source IP</th>
+              </tr>
+            </thead>
+            <tbody id="visibilityLogs">
+              <tr><td colspan="5" style="text-align: center; color: #94a3b8; padding: 40px;">Run Security Test to generate log entries</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Policy Rules Tab -->
+        <div id="rules" class="tab-panel">
+          <p style="color: #64748b; margin-bottom: 12px;">Security lists powered by Akamai threat intelligence. Toggle rules on/off to customize protection.</p>
+          <div style="padding: 12px; background: #eff6ff; border-radius: 6px; margin-bottom: 20px; border: 1px solid #bfdbfe;">
+            <p style="margin: 0; color: #1e40af; font-size: 0.875rem;"><strong>Try it:</strong> Toggle a rule OFF, then run the Security Test. Domains in that category will show as ALLOWED instead of BLOCKED.</p>
+          </div>
+          <div id="policyRules">
+            <div class="rule-row">
+              <span class="rule-icon">🦠</span>
+              <div class="rule-info">
+                <div class="rule-name">Malware</div>
+                <div class="rule-desc">Block known malware distribution sites</div>
+              </div>
+              <div class="toggle active" data-rule="malware"></div>
+            </div>
+            <div class="rule-row">
+              <span class="rule-icon">🎣</span>
+              <div class="rule-info">
+                <div class="rule-name">Phishing</div>
+                <div class="rule-desc">Block credential theft and impersonation sites</div>
+              </div>
+              <div class="toggle active" data-rule="phishing"></div>
+            </div>
+            <div class="rule-row">
+              <span class="rule-icon">🎯</span>
+              <div class="rule-info">
+                <div class="rule-name">Command & Control</div>
+                <div class="rule-desc">Block botnet C&C communication</div>
+              </div>
+              <div class="toggle active" data-rule="cnc"></div>
+            </div>
+            <div class="rule-row">
+              <span class="rule-icon">🚇</span>
+              <div class="rule-info">
+                <div class="rule-name">DNS Tunneling</div>
+                <div class="rule-desc">Block data exfiltration over DNS</div>
+              </div>
+              <div class="toggle active" data-rule="tunneling"></div>
+            </div>
+            <div class="rule-row">
+              <span class="rule-icon">⛏️</span>
+              <div class="rule-info">
+                <div class="rule-name">Cryptomining</div>
+                <div class="rule-desc">Block unauthorized cryptocurrency mining</div>
+              </div>
+              <div class="toggle active" data-rule="crypto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADVANCED PAGE -->
+    <div id="advanced" class="demo-page">
+      <div class="hero hero-advanced">
+        <div>
+          <h2>Advanced - Full Control & External Protection</h2>
+          <div class="hero-features">
+            <span>✓ Visibility included</span>
+            <span>✓ Custom policies</span>
+            <span>✓ Web categories</span>
+            <span>✓ External resources</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="categories">Web Categories</button>
+          <button class="tab-btn" data-tab="customlists">Custom Lists</button>
+          <button class="tab-btn" data-tab="cattest">Category Test</button>
+          <button class="tab-btn" data-tab="external">External Resources</button>
+        </div>
+
+        <!-- Web Categories Tab -->
+        <div id="categories" class="tab-panel active">
+          <p style="color: #64748b; margin-bottom: 20px;">Control access to entire categories of websites. Changes take effect immediately.</p>
+          <div id="webCategories">
+            <div class="category-row">
+              <span class="category-icon">🎰</span>
+              <div class="category-info">
+                <div class="category-name">Gambling</div>
+                <div class="category-desc">Online casinos, betting, poker sites</div>
+              </div>
+              <select class="category-select allow" data-category="gambling">
+                <option value="allow">ALLOW</option>
+                <option value="block">BLOCK</option>
+                <option value="monitor">MONITOR</option>
+              </select>
+            </div>
+            <div class="category-row">
+              <span class="category-icon">📱</span>
+              <div class="category-info">
+                <div class="category-name">Social Media</div>
+                <div class="category-desc">Facebook, Twitter, Instagram, TikTok</div>
+              </div>
+              <select class="category-select allow" data-category="social">
+                <option value="allow">ALLOW</option>
+                <option value="block">BLOCK</option>
+                <option value="monitor">MONITOR</option>
+              </select>
+            </div>
+            <div class="category-row">
+              <span class="category-icon">🎮</span>
+              <div class="category-info">
+                <div class="category-name">Gaming</div>
+                <div class="category-desc">Online games, game downloads, Steam</div>
+              </div>
+              <select class="category-select allow" data-category="gaming">
+                <option value="allow">ALLOW</option>
+                <option value="block">BLOCK</option>
+                <option value="monitor">MONITOR</option>
+              </select>
+            </div>
+            <div class="category-row">
+              <span class="category-icon">🔞</span>
+              <div class="category-info">
+                <div class="category-name">Adult Content</div>
+                <div class="category-desc">Adult websites and content</div>
+              </div>
+              <select class="category-select block" data-category="adult">
+                <option value="allow">ALLOW</option>
+                <option value="block" selected>BLOCK</option>
+                <option value="monitor">MONITOR</option>
+              </select>
+            </div>
+            <div class="category-row">
+              <span class="category-icon">📺</span>
+              <div class="category-info">
+                <div class="category-name">Streaming</div>
+                <div class="category-desc">Netflix, YouTube, Spotify, Twitch</div>
+              </div>
+              <select class="category-select allow" data-category="streaming">
+                <option value="allow">ALLOW</option>
+                <option value="block">BLOCK</option>
+                <option value="monitor">MONITOR</option>
+              </select>
+            </div>
+            <div class="category-row">
+              <span class="category-icon">📁</span>
+              <div class="category-info">
+                <div class="category-name">File Sharing</div>
+                <div class="category-desc">P2P, torrents, file hosting</div>
+              </div>
+              <select class="category-select monitor" data-category="filesharing">
+                <option value="allow">ALLOW</option>
+                <option value="block">BLOCK</option>
+                <option value="monitor" selected>MONITOR</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Lists Tab -->
+        <div id="customlists" class="tab-panel">
+          <div class="lists-header">
+            <p style="color: #64748b; margin: 0;">Upload and manage custom domain or IP lists.</p>
+            <button class="btn btn-primary" onclick="showUploadModal()">+ Upload New List</button>
+          </div>
+          <table class="logs-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Entries</th>
+                <th>Last Updated</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customListsTable">
+              <tr>
+                <td style="font-weight: 500;">Blocked Competitors</td>
+                <td><span style="padding: 2px 8px; background: #e0e7ff; color: #3730a3; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">DOMAIN</span></td>
+                <td>45</td>
+                <td style="color: #64748b;">2024-01-10</td>
+                <td><span style="padding: 2px 8px; background: #dcfce7; color: #166534; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">IN USE</span></td>
+                <td><button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;">Edit</button></td>
+              </tr>
+              <tr>
+                <td style="font-weight: 500;">Internal Services</td>
+                <td><span style="padding: 2px 8px; background: #e0e7ff; color: #3730a3; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">DOMAIN</span></td>
+                <td>128</td>
+                <td style="color: #64748b;">2024-01-08</td>
+                <td><span style="padding: 2px 8px; background: #dcfce7; color: #166534; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">IN USE</span></td>
+                <td><button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;">Edit</button></td>
+              </tr>
+              <tr>
+                <td style="font-weight: 500;">Blocked IPs</td>
+                <td><span style="padding: 2px 8px; background: #fef3c7; color: #92400e; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">IP</span></td>
+                <td>23</td>
+                <td style="color: #64748b;">2024-01-05</td>
+                <td><span style="padding: 2px 8px; background: #f1f5f9; color: #64748b; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">UNUSED</span></td>
+                <td><button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Category Test Tab -->
+        <div id="cattest" class="tab-panel">
+          <div class="grid-2">
+            <div>
+              <h3 style="margin-bottom: 16px;">Category Blocking Test</h3>
+              <p style="color: #64748b; margin-bottom: 16px;">Test how category rules affect DNS queries. First, set categories to BLOCK in the Web Categories tab, then run this test.</p>
+              <div style="padding: 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 16px;">
+                <div style="font-size: 0.875rem; font-weight: 600; margin-bottom: 8px;">Test domains:</div>
+                <div style="font-size: 0.8125rem; color: #64748b;">• pokerstars.com (Gambling)</div>
+                <div style="font-size: 0.8125rem; color: #64748b;">• bet365.com (Gambling)</div>
+                <div style="font-size: 0.8125rem; color: #64748b;">• facebook.com (Social Media)</div>
+                <div style="font-size: 0.8125rem; color: #64748b;">• twitch.tv (Streaming)</div>
+              </div>
+              <button id="runCategoryTest" class="btn btn-primary">Run Category Test</button>
+            </div>
+            <div>
+              <h3 style="margin-bottom: 16px;">Results</h3>
+              <div id="categoryTestResults" style="min-height: 200px; background: #f8fafc; border-radius: 8px; padding: 40px; text-align: center; color: #94a3b8;">
+                Set categories to BLOCK, then run the test
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- External Resources Tab -->
+        <div id="external" class="tab-panel">
+          <p style="color: #64748b; margin-bottom: 24px;">Protect devices outside of Linode - home routers, IoT devices, mobile phones, branch offices.</p>
+
+          <div class="config-grid">
+            <div class="config-box udp">
+              <div class="config-title">
+                <span>🔌</span>
+                <h3>DNS over UDP (Simple)</h3>
+              </div>
+              <p class="config-desc">Standard DNS protocol. Easy to configure on any device.</p>
+              <div class="config-item">
+                <div class="config-label">Primary Server:</div>
+                <code class="config-value">23.216.52.49</code>
+              </div>
+              <div class="config-item">
+                <div class="config-label">Secondary Server:</div>
+                <code class="config-value">23.216.53.49</code>
+              </div>
+              <div class="config-item">
+                <div class="config-label">Port:</div>
+                <code class="config-value">53</code>
+              </div>
+              <button class="btn btn-secondary" style="width: 100%;" onclick="copyConfig('udp')">Copy resolv.conf</button>
+            </div>
+
+            <div class="config-box tls">
+              <div class="config-title">
+                <span>🔒</span>
+                <h3>DNS over TLS (Encrypted)</h3>
+              </div>
+              <p class="config-desc">Encrypted DNS queries. Recommended for mobile and security-conscious users.</p>
+              <div class="config-item">
+                <div class="config-label">DoT Hostname:</div>
+                <code class="config-value" style="font-weight: 600;">344561.dot.akaetp.net</code>
+              </div>
+              <div class="config-item">
+                <div class="config-label">Ports:</div>
+                <code class="config-value">853 (standard DoT) or 443 (HTTPS fallback)</code>
+              </div>
+              <div class="warning-box">
+                <div class="warning-title">Note: Resolve IPs at Runtime</div>
+                <div class="warning-text">DoT servers are not anycast. Resolve the hostname to get current server IPs. IPs may change based on location and availability.</div>
+              </div>
+              <button class="btn btn-secondary" style="width: 100%;" onclick="copyConfig('tls')">Copy DoT Hostname</button>
+            </div>
+          </div>
+
+          <h3 style="margin: 24px 0 16px 0;">SIA Client Downloads</h3>
+          <p style="color: #64748b; margin-bottom: 16px;">Install the SIA client on endpoints for full protection with roaming support.</p>
+          <table class="downloads-table">
+            <thead>
+              <tr><th>Platform</th><th>Version</th><th>Download</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>💻 Windows</td><td>3.2.1</td><td><button class="btn btn-secondary">Download</button></td></tr>
+              <tr><td>🍎 macOS</td><td>3.2.1</td><td><button class="btn btn-secondary">Download</button></td></tr>
+              <tr><td>🐧 Linux (DEB)</td><td>3.2.1</td><td><button class="btn btn-secondary">Download</button></td></tr>
+              <tr><td>🐧 Linux (RPM)</td><td>3.2.1</td><td><button class="btn btn-secondary">Download</button></td></tr>
+              <tr><td>📱 iOS</td><td>3.2.0</td><td><button class="btn btn-secondary">Download</button></td></tr>
+              <tr><td>🤖 Android</td><td>3.2.0</td><td><button class="btn btn-secondary">Download</button></td></tr>
+            </tbody>
+          </table>
+
+          <div class="use-cases">
+            <div class="use-case">
+              <div class="use-case-icon">🏠</div>
+              <div class="use-case-title">Home Routers</div>
+              <div class="use-case-desc">OpenWRT, Ubiquiti, pfSense</div>
+            </div>
+            <div class="use-case">
+              <div class="use-case-icon">📱</div>
+              <div class="use-case-title">Mobile Devices</div>
+              <div class="use-case-desc">iOS, Android (DoT)</div>
+            </div>
+            <div class="use-case">
+              <div class="use-case-icon">🔌</div>
+              <div class="use-case-title">IoT Devices</div>
+              <div class="use-case-desc">Smart TVs, cameras</div>
+            </div>
+            <div class="use-case">
+              <div class="use-case-icon">🏢</div>
+              <div class="use-case-title">Branch Offices</div>
+              <div class="use-case-desc">Remote firewalls</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Modal -->
+  <div id="uploadModal" class="modal-overlay">
+    <div class="modal">
+      <h3>Upload Custom List</h3>
+      <div class="form-group">
+        <label>List Name</label>
+        <input type="text" id="listName" placeholder="e.g., Blocked Domains">
+      </div>
+      <div class="form-group">
+        <label>List Type</label>
+        <select id="listType">
+          <option value="domain">Domain List</option>
+          <option value="ip">IP Address List</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Upload File</label>
+        <div class="upload-area">
+          <div class="upload-icon">📁</div>
+          <div class="upload-text">Drag & drop a file here, or click to browse</div>
+          <div class="upload-hint">Supported: .txt, .csv (one entry per line)</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="hideUploadModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="uploadList()">Upload List</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.demo-page').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.page).classList.add('active');
+      });
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const parent = btn.closest('.card');
+        parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        parent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Toggle switches
+    document.querySelectorAll('.toggle').forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        toggle.classList.toggle('active');
+      });
+    });
+
+    // Category selects
+    document.querySelectorAll('.category-select').forEach(select => {
+      select.addEventListener('change', () => {
+        select.className = 'category-select ' + select.value;
+      });
+    });
+
+    // Essentials Demo
+    const testDomains = [
+      { domain: 'examplemalwaredomain.com', category: 'Malware', blocked: true },
+      { domain: 'examplephishingdomain.com', category: 'Phishing', blocked: true },
+      { domain: 'examplec2domain.com', category: 'C&C', blocked: true },
+      { domain: 'github.com', category: 'Technology', blocked: false },
+      { domain: 'google.com', category: 'Search Engine', blocked: false },
+    ];
+
+    let essentialsRunning = false;
+
+    document.getElementById('startEssentialsDemo').addEventListener('click', async () => {
+      if (essentialsRunning) return;
+      essentialsRunning = true;
+
+      const btn = document.getElementById('startEssentialsDemo');
+      btn.textContent = 'Running...';
+      btn.disabled = true;
+
+      // Reset
+      document.getElementById('essentialsProgress').style.display = 'block';
+      document.getElementById('essentialsSummary').style.display = 'none';
+      document.getElementById('essentialsEvents').innerHTML = '';
+      document.querySelectorAll('#essentialsDomains .domain-row').forEach(row => {
+        row.classList.remove('testing');
+        row.querySelector('.domain-icon').className = 'domain-icon pending';
+        row.querySelector('.domain-icon').textContent = '○';
+      });
+
+      let blocked = 0, allowed = 0;
+
+      for (let i = 0; i < testDomains.length; i++) {
+        const test = testDomains[i];
+        const row = document.querySelector(`[data-domain="${test.domain}"]`);
+        const icon = row.querySelector('.domain-icon');
+
+        // Testing state
+        row.classList.add('testing');
+        icon.className = 'domain-icon testing';
+        icon.textContent = '◐';
+
+        await sleep(1500);
+
+        // Result
+        row.classList.remove('testing');
+        if (test.blocked) {
+          icon.className = 'domain-icon blocked';
+          icon.textContent = '✕';
+          blocked++;
+        } else {
+          icon.className = 'domain-icon allowed';
+          icon.textContent = '✓';
+          allowed++;
+        }
+
+        // Add event
+        const eventsContainer = document.getElementById('essentialsEvents');
+        const eventHtml = `
+          <div class="event-card ${test.blocked ? 'blocked' : 'allowed'}">
+            <div class="event-header">
+              <span class="event-badge ${test.blocked ? 'blocked' : 'allowed'}">${test.blocked ? 'BLOCKED' : 'ALLOWED'}</span>
+              <code class="event-domain">${test.domain}</code>
+            </div>
+            <div class="event-details">
+              Source: 69.164.216.218 • Category: ${test.category} • just now
+            </div>
+          </div>
+        `;
+        eventsContainer.insertAdjacentHTML('afterbegin', eventHtml);
+
+        // Update progress
+        const progress = ((i + 1) / testDomains.length) * 100;
+        document.getElementById('essentialsProgressPercent').textContent = Math.round(progress) + '%';
+        document.getElementById('essentialsProgressFill').style.width = progress + '%';
+      }
+
+      // Complete
+      document.getElementById('essentialsProgressFill').classList.add('complete');
+      document.getElementById('essentialsSummary').style.display = 'block';
+      document.getElementById('essentialsBlocked').textContent = blocked;
+      document.getElementById('essentialsAllowed').textContent = allowed;
+
+      btn.textContent = 'Run Again';
+      btn.disabled = false;
+      essentialsRunning = false;
+    });
+
+    // Visibility Demo - respects policy rule toggles
+    const visibilityTestDomains = [
+      { domain: 'examplemalwaredomain.com', category: 'Malware', rule: 'malware' },
+      { domain: 'examplephishingdomain.com', category: 'Phishing', rule: 'phishing' },
+      { domain: 'examplec2domain.com', category: 'C&C', rule: 'cnc' },
+      { domain: 'github.com', category: 'Technology', rule: null },
+      { domain: 'google.com', category: 'Search Engine', rule: null },
+    ];
+
+    function isRuleEnabled(ruleName) {
+      if (!ruleName) return false; // Non-threat categories are always allowed
+      const toggle = document.querySelector(`.toggle[data-rule="${ruleName}"]`);
+      return toggle ? toggle.classList.contains('active') : true;
+    }
+
+    document.getElementById('startVisibilityDemo').addEventListener('click', async () => {
+      const btn = document.getElementById('startVisibilityDemo');
+      btn.textContent = 'Running...';
+      btn.disabled = true;
+
+      const logsBody = document.getElementById('visibilityLogs');
+      logsBody.innerHTML = '';
+
+      for (const test of visibilityTestDomains) {
+        await sleep(800);
+        const time = new Date().toLocaleTimeString();
+        // Check if this is a threat category AND if the rule is enabled
+        const blocked = test.rule && isRuleEnabled(test.rule);
+        const row = `
+          <tr>
+            <td style="color: #64748b;">${time}</td>
+            <td><code>${test.domain}</code></td>
+            <td><span class="event-badge ${blocked ? 'blocked' : 'allowed'}">${blocked ? 'BLOCKED' : 'ALLOWED'}</span></td>
+            <td>${test.category}</td>
+            <td><code>69.164.216.218</code></td>
+          </tr>
+        `;
+        logsBody.insertAdjacentHTML('afterbegin', row);
+      }
+
+      btn.textContent = 'Run Again';
+      btn.disabled = false;
+    });
+
+    // Category Test
+    const categoryTestDomains = [
+      { domain: 'pokerstars.com', category: 'gambling' },
+      { domain: 'bet365.com', category: 'gambling' },
+      { domain: 'facebook.com', category: 'social' },
+      { domain: 'twitch.tv', category: 'streaming' },
+    ];
+
+    document.getElementById('runCategoryTest').addEventListener('click', async () => {
+      const btn = document.getElementById('runCategoryTest');
+      btn.textContent = 'Running...';
+      btn.disabled = true;
+
+      const results = document.getElementById('categoryTestResults');
+      results.innerHTML = '';
+      results.style.padding = '16px';
+      results.style.textAlign = 'left';
+
+      for (const test of categoryTestDomains) {
+        await sleep(1000);
+        const select = document.querySelector(`[data-category="${test.category}"]`);
+        const action = select ? select.value : 'allow';
+        const blocked = action === 'block';
+
+        const resultHtml = `
+          <div class="event-card ${blocked ? 'blocked' : 'allowed'}" style="margin-bottom: 8px;">
+            <div class="event-header">
+              <span class="event-badge ${blocked ? 'blocked' : 'allowed'}">${blocked ? 'BLOCKED' : 'ALLOWED'}</span>
+              <code class="event-domain">${test.domain}</code>
+            </div>
+          </div>
+        `;
+        results.insertAdjacentHTML('beforeend', resultHtml);
+      }
+
+      btn.textContent = 'Run Again';
+      btn.disabled = false;
+    });
+
+    // Modal
+    function showUploadModal() {
+      document.getElementById('uploadModal').classList.add('active');
+    }
+
+    function hideUploadModal() {
+      document.getElementById('uploadModal').classList.remove('active');
+    }
+
+    function uploadList() {
+      const name = document.getElementById('listName').value;
+      if (!name) return;
+
+      const type = document.getElementById('listType').value;
+      const tbody = document.getElementById('customListsTable');
+      const row = `
+        <tr>
+          <td style="font-weight: 500;">${name}</td>
+          <td><span style="padding: 2px 8px; background: ${type === 'domain' ? '#e0e7ff' : '#fef3c7'}; color: ${type === 'domain' ? '#3730a3' : '#92400e'}; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">${type.toUpperCase()}</span></td>
+          <td>${Math.floor(Math.random() * 100) + 10}</td>
+          <td style="color: #64748b;">${new Date().toISOString().split('T')[0]}</td>
+          <td><span style="padding: 2px 8px; background: #f1f5f9; color: #64748b; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">UNUSED</span></td>
+          <td><button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;">Edit</button></td>
+        </tr>
+      `;
+      tbody.insertAdjacentHTML('beforeend', row);
+
+      document.getElementById('listName').value = '';
+      hideUploadModal();
+    }
+
+    function copyConfig(type) {
+      const text = type === 'udp'
+        ? 'nameserver 23.216.52.49\nnameserver 23.216.53.49'
+        : '344561.dot.akaetp.net';
+      navigator.clipboard.writeText(text);
+      alert('Copied to clipboard!');
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+  </script>
+</body>
+</html>

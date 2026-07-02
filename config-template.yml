@@ -1,0 +1,59 @@
+# Jira CLI Configuration Template for Akamai Track
+# Location: ~/.config/.jira/.config.yml
+
+installation: Local
+server: https://track-api.akamai.com/jira
+browse_server: https://track.akamai.com/jira
+login: YOUR_USERNAME_HERE
+auth_type: mtls
+ca_cert: /Users/YOUR_USERNAME/.certs/akamai_ca.pem
+client_cert: /Users/YOUR_USERNAME/.certs/YOUR_USERNAME.crt
+client_key: /Users/YOUR_USERNAME/.certs/YOUR_USERNAME.key
+editor: nano
+project:
+  key: BWVONE  # Your default project
+  type: Task
+board:
+  type: scrum
+  name: ""
+epic:
+  name: Epic Name
+  link: issuelinks
+  field: customfield_10014
+issue:
+  fields:
+    assignee: Assignee
+    components: Components
+    created: Created
+    creator: Creator
+    description: Description
+    duedate: Due Date
+    fixVersions: Fix Version/s
+    issueType: Issue Type
+    labels: Labels
+    priority: Priority
+    reporter: Reporter
+    resolution: Resolution
+    resolutiondate: Resolved
+    status: Status
+    summary: Summary
+    updated: Updated
+  types:
+    - name: Story
+      handle: Story
+      subtask: false
+    - name: Bug
+      handle: Bug
+      subtask: false
+    - name: Task
+      handle: Task
+      subtask: false
+    - name: Sub-task
+      handle: Sub-task
+      subtask: true
+    - name: Problem
+      handle: Problem
+      subtask: false
+    - name: Incident
+      handle: Incident
+      subtask: false
